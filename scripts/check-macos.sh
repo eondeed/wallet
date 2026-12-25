@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # 检查一个 macOS 安装包：签名完整、架构和最低系统版本正确，后台能用，应用能启动和退出。
 #
-#   check-macos.sh <dmg> <arm64|x86_64> <截图保存到>
+#   check-macos.sh <dmg> <arm64|x86_64> <截图保存到> [signed]
 #
-# 会真的启动应用，用临时目录当钱包目录，不碰本机的钱包。
+# 会真的启动应用，用临时目录当钱包目录，不碰本机的钱包。截图的位置写 - 就不启动窗口。
+# 最后加 signed，表示这是要发布的包：还要有开发者签名和公证凭据，系统按刚下载的样子
+# 检查也放行。
 set -euo pipefail
-dmg="$1" arch="$2" shot="$3"
+dmg="$1" arch="$2" shot="$3" signed="${4:-}"
 here="$(cd "$(dirname "$0")" && pwd)"
 # 要用真实路径：临时目录在 /var 下，那是个链接，Tauri 不肯从带链接的路径启动后台。
 work="$(cd "$(mktemp -d)" && pwd -P)"
@@ -26,6 +28,14 @@ ditto "$work/mnt/EonDeed Wallet.app" "$app"
 # 资源没有一起签进去的包，下载后会被报“已损坏”，连“仍要打开”都没有。
 codesign --verify --deep --strict "$app"
 [[ -f "$app/Contents/_CodeSignature/CodeResources" ]] || die "资源没有签进去"
+if [[ "$signed" == signed ]]; then
+  xcrun stapler validate -q "$dmg" || die "安装包上没有公证凭据"
+  xcrun stapler validate -q "$app" || die "应用上没有公证凭据"
+  xattr -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;" "$app"
+  verdict="$(spctl --assess --type execute -vv "$app" 2>&1)" || die "系统不放行：$verdict"
+  grep -q '^source=Notarized Developer ID$' <<<"$verdict" || die "系统没有认出公证：$verdict"
+  xattr -d com.apple.quarantine "$app"
+fi
 plist() { plutil -extract "$1" raw "$app/Contents/Info.plist"; }
 [[ "$(plist LSMinimumSystemVersion)" == 13.0 ]] || die "最低系统版本不对"
 main="$app/Contents/MacOS/$(plist CFBundleExecutable)" backend="$app/Contents/MacOS/rwa"
@@ -35,6 +45,9 @@ for f in "$main" "$backend"; do
   (( ${min%%.*} <= 13 )) || die "$f 要求 macOS $min"
 done
 node "$here/check-backend.mjs" "$backend"
+
+done_msg="$(basename "$dmg") 正常，版本 $(plist CFBundleShortVersionString)，$arch"
+if [[ "$shot" == - ]]; then echo "$done_msg"; exit; fi
 
 mkdir "$work/home"
 RWA_HOME="$work/home" "$main" &
@@ -48,4 +61,4 @@ wait "$pid" 2>/dev/null || true
 pid=""
 for _ in $(seq 50); do kill -0 "$child" 2>/dev/null || { child=""; break; }; sleep 0.1; done
 [[ -z "$child" ]] || die "应用退出后，钱包后台还在运行"
-echo "$(basename "$dmg") 正常，版本 $(plist CFBundleShortVersionString)，$arch"
+echo "$done_msg"

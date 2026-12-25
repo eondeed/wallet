@@ -1,6 +1,6 @@
 [package]
 name = "eondeed-wallet"
-version = "0.1.0"
+version = "0.1.1"
 description = "EonDeed 图形钱包的外壳：启动并看管钱包后台 rwa，在界面和它之间转发消息"
 edition = "2021"
 rust-version = "1.92"
