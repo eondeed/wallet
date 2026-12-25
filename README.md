@@ -1,72 +1,85 @@
-# EonDeed 桌面钱包
+# EonDeed Desktop Wallet
 
-登记账户、收付款，签发、转让和核销仓单，核验仓单的链下资料。有 macOS 和 Windows 两种安装包，在[官网](https://www.eondeed.com)下载。
+**Fudan University · Distributed Systems (SOFT620028) · Student ID 25263050046 · 陶莉**
 
+[![Wallet version](https://img.shields.io/github/package-json/v/eondeed/wallet?label=wallet)](package.json) [![macOS and Windows](https://img.shields.io/badge/desktop-macOS%20%7C%20Windows-23558A)](https://www.eondeed.com) [![Node.js 22](https://img.shields.io/badge/Node.js-22-417E38?logo=nodedotjs&logoColor=white)](package.json)
+
+[简体中文](README.zh-CN.md) · [Integration guide](https://docs.eondeed.com/en/) · [Website](https://www.eondeed.com) · [Explorer](https://explorer.eondeed.com) · [TypeScript SDK](https://github.com/eondeed/sdk) · [CI](https://github.com/eondeed/wallet/actions/workflows/check.yml)
+
+[Download EonDeed Wallet](https://www.eondeed.com) for macOS or Windows. Register an account, send and receive test coins, issue, transfer and redeem warehouse receipts, and verify their encrypted off-chain documents.
+
+To try the testnet, create an account and back up the key file before you [claim test coins](https://www.eondeed.com/faucet). Register the account once. Look up the transaction ID in the [block explorer](https://explorer.eondeed.com) to confirm registration. Use only test data and keep the key file and password safe.
+
+## Architecture
+
+```text
+src/            Vite and React interface, with translations in src/i18n/
+src-tauri/      Rust and Tauri shell
+main.go         Wallet backend entry point, implemented in walletapp/
+chain/          Chain submodule shared with the CLI for keys, signing, document packages and audits
+packages/       UI packages shared with the website and explorer through web-kit
+scripts/        Backend builds, installer checks and end-to-end tests against a node
 ```
-src/            界面，Vite + React。文字在 src/i18n/
-src-tauri/      外壳，Rust + Tauri
-main.go         钱包后台的入口，实现在 walletapp/
-chain/          链的代码，eondeed/eondeed 的子模块。密钥库、签名、资料包和审计直接用它的，和命令行钱包是同一份
-packages/       和官网、区块浏览器共用的界面包，来自 eondeed/web-kit
-scripts/        编后台、检查安装包、对着真的链走一遍
-```
 
-钱包分三层，密钥只在最里面一层：
+Only the Go backend holds the keys. The interface passes a password through the shell to the backend, which uses it in memory, excludes it from logs and persistent storage, and locks automatically after a period of inactivity.
 
-```
-界面（WebView）       不能联网，不能读写文件，只能调外壳的六个命令，以及拖动和放大窗口
+```text
+WebView       Six shell commands and window controls for dragging and maximizing.
+              No direct network or file access.
    ⇅ Tauri IPC
-外壳（Rust）          启动并看管钱包后台，来回转发消息，弹选文件的对话框
-   ⇅ 标准输入输出，一行一条 JSON（walletapp/serve.go）
-钱包后台（Go）        rwa serve --stdio：密钥库、签名、资料包、审计
+Rust shell    Starts and monitors the backend, forwards messages and opens file pickers.
+   ⇅ stdin and stdout, one JSON message per line (walletapp/serve.go)
+Go backend    rwa serve --stdio handles the keystore, signing, document packages and audits.
 ```
 
-口令从界面经外壳传给后台，只在后台的内存里用，不落盘、不写日志。闲置一段时间后台自动上锁。
+## Get the source
 
-## 取代码
+Clone the wallet with its [chain submodule](https://github.com/eondeed/eondeed).
 
 ```bash
 git clone --recurse-submodules https://github.com/eondeed/wallet.git
 cd wallet
 ```
 
-已经克隆过，但 `chain/` 是空的：
+If `chain/` is empty in an existing checkout, initialize it from the wallet root.
 
 ```bash
 git submodule update --init --recursive
 ```
 
-## 开发
+## Run locally
 
-需要 Node 22、pnpm 10 和 Go，编外壳还需要 Rust。
+Use Node.js 22, pnpm 10 and Go. Building the native shell also requires Rust.
 
 ```bash
 pnpm install
 ```
 
-不装 Rust、不起节点，只看界面（后台是假的，口令提示写在锁屏上）：
+Preview the UI with a mock backend. The lock screen shows the demo password hint. This mode needs neither Rust nor a running node.
 
 ```bash
 pnpm dev:mock
 ```
 
-在演示地址后加 `?lang=zh` 可直接进入中文解锁页，`?fresh&lang=zh` 可查看首次建户和备份流程。登录后从侧栏底部切换账户。仓单和地址簿的搜索仅筛选已加载的数据，按 Esc 清空筛选。
+Append `?lang=zh` to the demo URL for the Chinese unlock screen or `?fresh&lang=zh` for account creation and backup. After sign-in, switch accounts at the bottom of the sidebar. Receipt and address book searches filter only the loaded records. Press Esc to clear a filter.
 
-真的钱包（会先编出钱包后台，再编外壳；第一次编外壳要几分钟）：
+Start the desktop app to build the Go backend and then the native shell. The first shell build may take several minutes.
 
 ```bash
 pnpm tauri dev
 ```
 
-打成 macOS 的 `.app`，结果在 `src-tauri/target/release/bundle/macos/`。这样打的包默认连本机的节点：
+On macOS, build an application bundle in `src-tauri/target/release/bundle/macos/`. A local build connects to a local node by default.
 
 ```bash
 pnpm tauri build
 ```
 
-钱包的数据目录默认是 `~/.rwa`，和命令行钱包共用；想用别的目录，启动前设环境变量 `RWA_HOME`。节点地址和区块浏览器地址在钱包的“设置”里改；装过旧版、保存过设置的，换成新安装包后仍用原来的地址。
+The desktop and command-line wallets share `~/.rwa`. Set `RWA_HOME` before launch to use a different data directory. Change the node and explorer endpoints in **Settings**. An upgrade preserves previously saved endpoints.
 
-## 检查
+## Run checks
+
+Run the frontend checks and the Go checks from the wallet root.
 
 ```bash
 pnpm typecheck && pnpm test && pnpm build
@@ -76,44 +89,44 @@ pnpm typecheck && pnpm test && pnpm build
 go vet ./... && go test ./...
 ```
 
-对着真的节点走一遍主线：用 `chain/` 里的代码起 `rwad` 和 `rwascan`，让钱包后台登记、签发、转让、核销、审计，每一笔和命令行钱包对照，再核对 `rwascan` 的接口。
+The end-to-end test starts `rwad` and `rwascan` from `chain/`, then exercises account registration, receipt issuance, transfer, redemption and audit through the wallet backend. It compares each step with the command-line wallet and checks the `rwascan` API.
 
 ```bash
 scripts/ui_e2e.sh
 ```
 
-## 更新链的代码
+## Update the chain dependency
 
-`chain/` 固定在一个提交上，不会自己跟着变。要用新的：
+The `chain/` submodule pins a specific commit. To update it, run the following command.
 
 ```bash
 git submodule update --remote chain
 ```
 
-再跑一遍上面的检查，把 `chain` 的变化一起提交。链的依赖变过的话，先运行 `go mod tidy`。仓单模板改过的话，把 `chain/internal/doctemplate/templates.json` 复制到 `src/templates.json`；多了新的错误说明，就在 `walletapp/messages_en.go` 补上英文。两样漏了测试都会失败。
+Run `go mod tidy` if dependencies changed. When receipt templates change, copy `chain/internal/doctemplate/templates.json` to `src/templates.json`. Add English translations of new errors in `walletapp/messages_en.go`. Tests check both files. Repeat the checks above and commit the updated submodule reference with the corresponding changes.
 
-## 几个约定
+## Maintain the interface
 
-- 颜色、logo、版式和中英文的规则三个界面共用，写在 [packages/README.md](packages/README.md)，那里也写了怎么改 `packages/`。
-- 内容多的流程（签发仓单、核验资料包）占一整页，弹窗只放几步就完的操作。签之前一定要看到的警告放在摘要最前面。
-- 钱包窗口用的是系统 WebKit（和 Safari 同一个），改完要在那里看一遍，有些差别在 Chrome 里看不出来：合并边框的表格会把半透明的线画两遍，没填的日期框会显示今天的日期。
-- 窗口没有系统标题栏，由界面的顶栏代替。macOS 的窗口按钮由系统画在左上角，Windows 的由 `src/window.tsx` 画在右上角。演示时在地址后面加 `?os=windows`，在 Mac 上也能看 Windows 的版式。
-- 钱包后台和节点的说明是中文的。后台按 `walletapp/messages_en.go` 的对照表给每条说明附上英文。表里没有的节点内部错误，英文界面会显示中文原文。
-- 欢迎页和解锁页右侧的仓单动画在 `src/stack.tsx`，样式在 `src/index.css` 的 `.receipt-*`。新仓单落到一叠上，签字用墨蓝灰，朱印的左右两半合拢后压下，再整叠下沉一层。系统设了减少动态效果时不动。
-- 标题用的思源黑体只带用到的字。词典里有了新的字，测试会列出缺哪些，这时重新裁一次（先 `pip install fonttools brotli`）：
+- The [shared package guide](packages/README.md) covers colors, logos, layout, translation and how to update `packages/`.
+- Give longer workflows such as receipt issuance and package verification a full page. Use dialogs for short tasks. Put warnings the user must read before signing at the top of the summary.
+- Check the app in the system WebView. On macOS, WebKit can render collapsed translucent table borders twice or show today's date in an empty input. Chrome can miss both issues.
+- The top bar replaces the native title bar. macOS draws window controls at the upper left. On Windows, `src/window.tsx` draws them at the upper right. Append `?os=windows` to preview the Windows layout on a Mac.
+- The backend and node report errors in Chinese. The backend adds translations from `walletapp/messages_en.go`. If a node error has no translation, the English interface shows the original Chinese message.
+- The welcome and unlock screens show the receipt stack from `src/stack.tsx`, styled by `.receipt-*` rules in `src/index.css`. A receipt drops onto the stack, a blue-gray signature appears, the two halves of the vermilion seal meet and stamp the page, then the stack settles. Reduced motion disables this animation.
+- Tests list Chinese heading characters missing from the Noto Sans SC subset. Install the font tools with `pip install fonttools brotli` and rebuild the subset from a local variable font.
 
   ```bash
   pnpm font ~/Library/Fonts/NotoSansSC-VariableFont_wght.ttf
   ```
 
-- 图标改 `src-tauri/icons/source.svg`，再重新生成。它会多生成手机和 Windows 商店用的尺寸，仓库里只留 `tauri.conf.json` 列出的几个。
+- Edit `src-tauri/icons/source.svg` and regenerate the icons. The generator also creates mobile and Windows Store sizes. Keep only the files listed in `tauri.conf.json`.
 
   ```bash
   pnpm tauri icon src-tauri/icons/source.svg
   ```
 
-## 安装包
+## Installers
 
-本地构建使用本机节点。需要连接测试网时，在钱包设置中将节点地址改为 `https://rpc.eondeed.com`，区块浏览器地址改为 `https://explorer.eondeed.com`。
+For a local build, set the node to `https://rpc.eondeed.com` and the explorer to `https://explorer.eondeed.com` in **Settings** to connect to the testnet.
 
-[官网](https://www.eondeed.com)提供 macOS 和 Windows 安装包。macOS 版支持 Apple 芯片和 Intel 处理器。Windows 安装包未签名，首次打开时系统可能显示安全提示。
+The [website](https://www.eondeed.com) offers macOS installers for Apple silicon and Intel, plus a Windows installer. The Windows installer is unsigned and Windows may show a security warning on first launch.
