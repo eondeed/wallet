@@ -1,0 +1,14 @@
+{
+  "name": "@eondeed/kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mock": "./src/mock.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "dependencies": {
+    "@eondeed/sdk": "catalog:"
+  }
+}
