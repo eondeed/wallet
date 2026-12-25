@@ -9,7 +9,9 @@ set -euo pipefail
 dmg="$1" arch="$2"
 here="$(cd "$(dirname "$0")" && pwd)"
 # 要用真实路径：临时目录在 /var 下，那是个链接，Tauri 不肯从带链接的路径启动后台。
-work="$(cd "$(mktemp -d)" && pwd -P)"
+# 分两步取：写成一行的话，临时目录没建成时 cd 会留在当前目录，收尾就把当前目录删了。
+work="$(mktemp -d)"
+work="$(cd "$work" && pwd -P)"
 pid=""
 cleanup() {
   [[ -z "$pid" ]] || kill "$pid" 2>/dev/null || true
