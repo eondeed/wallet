@@ -21,6 +21,8 @@
   --side: 15rem;
   --split: clamp(26rem, 43vw, 40rem);
   --pad: clamp(1.75rem, 3.4vw, 5.5rem);
+  /* 顶栏的高度。 */
+  --bar: 4.25rem;
   /* 整条换的底色，和色块的底色。色块放在换过底色的地方时，反过来用深一层的。 */
   --band: var(--surface);
   --tile: var(--band);
@@ -255,6 +257,7 @@ body,
   width: var(--side);
   flex: none;
   flex-direction: column;
+  padding-top: 1rem;
   border-right: 1px solid var(--line-strong);
 }
 .side-link {
@@ -538,7 +541,7 @@ body,
   animation: modal-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* 解锁、欢迎和新建账户。窗口缩矮时让表单自己滚动，保留标题栏和窗口按钮。 */
+/* 解锁、欢迎和新建账户。窗口缩矮时让表单自己滚动，保留顶栏和窗口按钮。 */
 .gate {
   display: grid;
   grid-template-rows: clamp(4.25rem, 10svh, 5.5rem) minmax(0, 1fr);
@@ -550,9 +553,6 @@ body,
   gap: 1.5rem;
   padding-inline: var(--pad);
   border-bottom: 1px solid var(--line-strong);
-}
-.gate-bar[data-mac] {
-  padding-left: max(106px, var(--pad));
 }
 .gate-main {
   --gate-pad: clamp(2rem, 4.8vw, 6rem);
@@ -641,6 +641,59 @@ body,
   gap: 0.75rem;
   color: var(--text-2);
   font-size: 0.85rem;
+}
+
+/*
+ * 窗口没有系统标题栏，窗口按钮浮在界面上，顶上要给它们让出位置。
+ * macOS 的在左上角，由系统画。Windows 的在右上角（src/window.tsx）：和顶栏一样高，图标才和旁边的按钮
+ * 在一条线上；弹窗和抽屉从它们下面开始。
+ */
+[data-os="mac"] .side {
+  padding-top: 3.5rem;
+}
+[data-os="mac"] .gate-bar {
+  padding-left: max(106px, var(--pad));
+}
+[data-os="windows"] {
+  --window-button: max(46px, 2.8rem);
+}
+[data-os="windows"] .gate {
+  grid-template-rows: var(--bar) minmax(0, 1fr);
+}
+[data-os="windows"] :is(.gate-bar, .wallet-bar) {
+  padding-right: calc(3 * var(--window-button) + 1rem);
+}
+[data-os="windows"] .sheet-room {
+  padding-top: var(--bar);
+}
+[data-os="windows"] .sheet-side {
+  height: auto;
+  margin-top: var(--bar);
+  border-top: 1px solid var(--line-strong);
+}
+.window-buttons {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  /* 不盖住顶栏下面的线。 */
+  height: calc(var(--bar) - 1px);
+}
+.window-buttons button {
+  display: grid;
+  width: var(--window-button);
+  place-items: center;
+  color: var(--text-2);
+}
+.window-buttons button:hover {
+  background: var(--line);
+  color: var(--text);
+}
+/* 关闭按钮悬停时的红色是 Windows 规定的，不是朱红。 */
+.window-buttons button:last-child:hover {
+  background: #c42b1c;
+  color: #fff;
 }
 
 /*

@@ -1,3 +1,5 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { WalletError, type Events, type Method, type Methods } from "./types";
 
 export type EventHandler = <E extends keyof Events>(event: E, data: Events[E]) => void;
@@ -39,8 +41,6 @@ function toWalletError(e: unknown): WalletError {
 
 /** 走 Tauri IPC 的实现。收发消息只用外壳定义的几个命令，不直接碰文件系统和网络。 */
 export async function createTauriTransport(): Promise<Transport> {
-  const { invoke } = await import("@tauri-apps/api/core");
-  const { listen } = await import("@tauri-apps/api/event");
   const handlers = new Set<EventHandler>();
   await listen<{ event: string; data: unknown }>("wallet-event", (e) => {
     for (const h of handlers) (h as (event: string, data: unknown) => void)(e.payload.event, e.payload.data);

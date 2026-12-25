@@ -23,6 +23,8 @@
         "minWidth": 960,
         "minHeight": 600,
         "center": true,
+        "create": false,
+        "visible": false,
         "preventOverflow": true
       }
     ],

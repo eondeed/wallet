@@ -7,7 +7,7 @@
 //! 3. 替界面弹出选文件的对话框、用系统浏览器打开区块浏览器。
 //!
 //! 界面（WebView）拿不到别的能力：没有文件系统、没有网络、不能起别的进程。
-//! 窗口没有系统标题栏，所以另外准许界面拖动和放大窗口，见 capabilities/default.json。
+//! 窗口没有系统标题栏，所以另外准许界面拖动、缩放和关闭窗口，见 capabilities/default.json。
 //! 口令只是从界面经过这里转给后台，这里不保存、不打印。
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -15,12 +15,13 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Emitter, Manager, RunEvent, State};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, RunEvent, State, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::oneshot;
@@ -276,6 +277,23 @@ fn open_external(app: AppHandle, url: String) -> Result<(), String> {
         .map_err(|e| format!("打不开浏览器：{e}"))
 }
 
+/// 把窗口显示出来，只做一次：之后窗口被收起来了，不再把它翻出来。
+fn show_window(app: &AppHandle) {
+    static SHOWN: AtomicBool = AtomicBool::new(false);
+    if SHOWN.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+    }
+}
+
+/// 界面画好了，可以显示窗口。
+#[tauri::command]
+async fn ui_ready(app: AppHandle) {
+    show_window(&app);
+}
+
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -287,7 +305,8 @@ fn main() {
             pick_open_path,
             pick_open_paths,
             pick_folder,
-            open_external
+            open_external,
+            ui_ready
         ])
         .setup(|app| {
             let backend = app.state::<Backend>();
@@ -295,6 +314,26 @@ fn main() {
             if let Err(reason) = backend.start(app.handle()) {
                 *backend.failure.lock().unwrap() = Some(reason);
             }
+            // 窗口的样子写在 tauri.conf.json 里。Windows 上不要系统标题栏，三个窗口按钮由界面画
+            // （src/window.tsx）；macOS 的是系统画的，浮在界面上。
+            let config = app.config().app.windows[0].clone();
+            let window = WebviewWindowBuilder::from_config(app.handle(), &config)?
+                .decorations(!cfg!(windows))
+                .build()?;
+            // Windows 的窗口四周有一圈看不见的边，用来拉大小。没有标题栏时，居中没有把它算进去，
+            // 画面会偏右，屏幕窄的话最右边就出去了，这里挪回来。
+            if cfg!(windows) {
+                let (outer, inner) = (window.outer_position()?, window.inner_position()?);
+                window.set_position(PhysicalPosition::new(2 * outer.x - inner.x, outer.y))?;
+            }
+            // 窗口先不显示，等界面画好了来叫 ui_ready。Windows 的任务栏在窗口出现时来要图标，主线程
+            // 那时没有应答，它就一直用系统的默认图标：刚装好第一次打开，准备网页组件要好几秒，正好
+            // 会碰上。万一界面没有来叫，过 10 秒也显示，不能让人以为没打开。
+            let app = app.handle().clone();
+            thread::spawn(move || {
+                thread::sleep(Duration::from_secs(10));
+                show_window(&app);
+            });
             Ok(())
         })
         .build(tauri::generate_context!())

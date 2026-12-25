@@ -274,12 +274,12 @@ export function UnlockForm({
   );
 }
 
-/** 欢迎、解锁、建户共用标题栏。左上角给 macOS 的系统窗口按钮留位置。 */
+/** 欢迎、解锁、建户共用的顶栏，代替系统标题栏。 */
 function GateLayout({ children }: { children: ReactNode }) {
-  const { t, changeLang, settings, saveSettings, toast } = useWallet();
+  const { changeLang, settings, saveSettings, toast } = useWallet();
   return (
     <div className="gate">
-      <header className="gate-bar" data-tauri-drag-region data-mac={t.kind === "tauri" && navigator.userAgent.includes("Macintosh") || undefined}>
+      <header className="gate-bar" data-tauri-drag-region>
         <Logo height={33} className="pointer-events-none" />
         <div className="ml-auto flex items-center gap-3">
           <LangSwitch onChange={changeLang} />

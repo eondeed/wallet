@@ -37,6 +37,15 @@ if [[ "$signed" == signed ]]; then
   xattr -d com.apple.quarantine "$app"
 fi
 plist() { plutil -extract "$1" raw "$app/Contents/Info.plist"; }
+# window_shown <进程号>：这个进程有没有显示在屏幕上的普通窗口。
+window_shown() {
+  swift - "$1" <<'SWIFT'
+import CoreGraphics
+import Foundation
+let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+exit(windows.contains { "\($0[kCGWindowOwnerPID as String] ?? 0)" == CommandLine.arguments.last && $0[kCGWindowLayer as String] as? Int == 0 } ? 0 : 1)
+SWIFT
+}
 [[ "$(plist LSMinimumSystemVersion)" == 13.0 ]] || die "最低系统版本不对"
 main="$app/Contents/MacOS/$(plist CFBundleExecutable)" backend="$app/Contents/MacOS/rwa"
 for f in "$main" "$backend"; do
@@ -55,6 +64,7 @@ pid=$!
 sleep 12
 kill -0 "$pid" 2>/dev/null || die "应用启动后退出了"
 screencapture -x "$shot" || echo "截不了图"
+window_shown "$pid" || die "应用没有显示窗口"
 child="$(pgrep -P "$pid" -x rwa)" || die "应用没有启动钱包后台"
 kill "$pid"
 wait "$pid" 2>/dev/null || true

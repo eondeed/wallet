@@ -43,7 +43,7 @@
   background: var(--line);
 }
 .wallet-bar {
-  min-height: 4.25rem;
+  min-height: var(--bar);
   font-size: 0.9rem;
   white-space: nowrap;
 }

@@ -1,12 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "界面收后台转来的事件；窗口没有系统标题栏，所以再加两项：按住顶部拖动窗口、双击顶部放大。调用钱包后台、选文件、开浏览器都走外壳自己定义的六个命令，不给别的权限。",
+  "description": "界面收后台转来的事件；窗口没有系统标题栏，所以再加几项：按住顶部拖动窗口、双击顶部放大，Windows 上界面自己画的最小化、最大化和关闭按钮。其余的都走外壳自己定义的几个命令，不给别的权限。",
   "windows": ["main"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:window:allow-start-dragging",
-    "core:window:allow-internal-toggle-maximize"
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close"
   ]
 }

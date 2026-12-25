@@ -97,6 +97,7 @@ git submodule update --remote chain
 - 颜色、logo、版式和中英文的规则三个界面共用，写在 [packages/README.md](packages/README.md)，那里也写了怎么改 `packages/`。
 - 内容多的流程（签发仓单、核验资料包）占一整页，弹窗只放几步就完的操作。签之前一定要看到的警告放在摘要最前面。
 - 钱包窗口用的是系统 WebKit（和 Safari 同一个），改完要在那里看一遍，有些差别在 Chrome 里看不出来：合并边框的表格会把半透明的线画两遍，没填的日期框会显示今天的日期。
+- 窗口没有系统标题栏，由界面的顶栏代替。macOS 的窗口按钮由系统画在左上角，Windows 的由 `src/window.tsx` 画在右上角。演示时在地址后面加 `?os=windows`，在 Mac 上也能看 Windows 的版式。
 - 钱包后台和节点的说明是中文的。后台按 `walletapp/messages_en.go` 的对照表给每条说明附上英文。表里没有的节点内部错误，英文界面会显示中文原文。
 - 欢迎页和解锁页右侧的仓单动画在 `src/stack.tsx`，样式在 `src/index.css` 的 `.receipt-*`。新仓单落到一叠上，签字用墨蓝灰，朱印的左右两半合拢后压下，再整叠下沉一层。系统设了减少动态效果时不动。
 - 标题用的思源黑体只带用到的字。词典里有了新的字，测试会列出缺哪些，这时重新裁一次（先 `pip install fonttools brotli`）：

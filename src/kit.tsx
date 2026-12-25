@@ -13,10 +13,11 @@ export { errorText, pickText } from "./errors";
 
 /**
  * 窗口没有系统标题栏，顶上这一条代替它：按住可以拖动窗口，双击放大。
- * 红黄绿三个按钮浮在它的左端。
+ * 窗口按钮浮在它的一端，macOS 在左，Windows 在右。
+ * 弹窗和抽屉的遮罩盖住了顶栏，那里也要放一条，和顶栏一样高。
  */
-export function DragStrip() {
-  return <div aria-hidden data-tauri-drag-region className="absolute inset-x-0 top-0 z-0 h-11" />;
+export function DragStrip({ className = "h-11" }: { className?: string }) {
+  return <div aria-hidden data-tauri-drag-region className={cx("absolute inset-x-0 top-0 z-0", className)} />;
 }
 
 /** 页面开头：大标题，最多一句说明，右边放主要操作。 */
@@ -246,7 +247,8 @@ export function Modal({
     (box.current?.querySelector<HTMLElement>("input:not([disabled]):not([type=checkbox]), textarea:not([disabled]), [data-autofocus]") ?? box.current)?.focus();
   }, [step]);
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-[#060c14]/65 p-6" onMouseDown={(e) => e.target === e.currentTarget && !locked && onClose()}>
+    <div className="sheet-room fixed inset-0 z-40 grid place-items-center bg-[#060c14]/65 p-6" onMouseDown={(e) => e.target === e.currentTarget && !locked && onClose()}>
+      <DragStrip className="h-(--bar)" />
       <div
         ref={box}
         role="dialog"
@@ -254,7 +256,7 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         data-wide={wide || undefined}
-        className="sheet animate-modal-in flex max-h-full flex-col overflow-hidden rounded-control border border-line-strong shadow-panel outline-none"
+        className="sheet animate-modal-in relative flex max-h-full flex-col overflow-hidden rounded-control border border-line-strong shadow-panel outline-none"
       >
         <header className="flex items-start justify-between gap-4 px-7 pt-6 pb-4">
           <h2 id={titleId} className="heading t-2 pt-0.5">
@@ -328,6 +330,7 @@ export function Drawer({ title, onClose, children, wide = false }: { title: Reac
   useFocusTrap(box);
   return (
     <div className="fixed inset-0 z-30 flex justify-end bg-[#060c14]/55" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <DragStrip className="h-(--bar)" />
       <aside
         ref={box}
         role="dialog"
@@ -335,7 +338,7 @@ export function Drawer({ title, onClose, children, wide = false }: { title: Reac
         aria-labelledby={titleId}
         tabIndex={-1}
         data-wide={wide || undefined}
-        className="sheet sheet-side animate-drawer-in flex h-full flex-col border-l border-line-strong shadow-panel outline-none"
+        className="sheet sheet-side animate-drawer-in relative flex h-full flex-col border-l border-line-strong shadow-panel outline-none"
       >
         <header className="flex items-start justify-between gap-4 px-7 pt-6 pb-4">
           <h2 id={titleId} className="heading t-2 min-w-0 pt-0.5">

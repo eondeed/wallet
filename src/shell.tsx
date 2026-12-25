@@ -57,8 +57,6 @@ const NAV: Entry[][] = [
   ],
 ];
 
-const WINDOWS = navigator.userAgent.includes("Windows");
-
 function NavList() {
   const m = useM();
   const { openModal } = useOverlay();
@@ -250,8 +248,7 @@ export function Shell() {
   return (
     <div className="relative flex h-full">
       <DragStrip />
-      {/* macOS 上顶部留给窗口的红黄绿按钮。Windows 有自己的标题栏，不用留。 */}
-      <nav aria-label={m.nav.main} inert={busy} className={cx("side", WINDOWS ? "pt-4" : "pt-14")}>
+      <nav aria-label={m.nav.main} inert={busy} className="side">
         {/* logo 的画布四周有留白，往左挪一点，图形才和下面的图标对齐。 */}
         <Logo height={32} className="mb-5 ml-[calc(1.5rem-4px)] shrink-0" />
         <NavList />

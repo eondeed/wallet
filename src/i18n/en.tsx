@@ -79,6 +79,12 @@ export const en: Messages = {
       ],
     },
   },
+  window: {
+    minimize: "Minimize",
+    maximize: "Maximize",
+    restore: "Restore",
+    close: "Close",
+  },
   nav: {
     main: "Main navigation",
     overview: "Overview",

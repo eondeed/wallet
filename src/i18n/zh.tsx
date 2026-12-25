@@ -51,7 +51,7 @@ export const zh = {
     passwordMin: (n: number) => `至少 ${n} 个字符`,
     passwordAgain: "再输一次口令",
     passwordMismatch: "两次输入的口令不一样",
-    ack: "我知道：忘记口令，账户就无法找回。",
+    ack: "我确认：忘记口令，账户就无法找回。",
     create: "创建账户",
     creating: "正在生成密钥",
     backupTitle: "备份密钥文件",
@@ -82,6 +82,12 @@ export const zh = {
         ["白糖", "30 吨", "10 年"],
       ],
     },
+  },
+  window: {
+    minimize: "最小化",
+    maximize: "最大化",
+    restore: "还原",
+    close: "关闭",
   },
   nav: {
     main: "主导航",
