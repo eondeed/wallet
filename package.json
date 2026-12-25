@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.28.0",
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock",
@@ -12,18 +13,21 @@
     "test": "vitest run",
     "font": "node scripts/heading-font.mjs",
     "sidecar": "node scripts/build-sidecar.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "kit:pull": "git subtree pull --prefix packages git@github.com:eondeed/web-kit.git main --squash -m 更新共用包",
+    "kit:push": "git subtree push --prefix packages git@github.com:eondeed/web-kit.git main"
   },
   "dependencies": {
-    "@eondeed/sdk": "workspace:*",
+    "@eondeed/kit": "workspace:*",
+    "@eondeed/sdk": "catalog:",
     "@eondeed/ui": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tauri-apps/api": "2.13.0",
-    "clsx": "2.1.1",
-    "lucide-react": "1.96.0",
+    "clsx": "catalog:",
+    "lucide-react": "catalog:",
     "qrcode.react": "4.2.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "react-router": "8.5.5"
   },
   "devDependencies": {

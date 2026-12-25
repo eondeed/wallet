@@ -1,6 +1,6 @@
 // 把一份仓单资料完整地显示出来。签名前的摘要和核验资料包都用它，
 // 签的内容和验的内容看起来是同一个样子。
-import { formatBytes, messages } from "@eondeed/sdk";
+import { formatBytes, messages } from "@eondeed/kit";
 import { HashText, useMessages } from "@eondeed/ui";
 import { Paperclip } from "lucide-react";
 import type { ReactNode } from "react";

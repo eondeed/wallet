@@ -1,7 +1,7 @@
 // 从 Noto Sans SC 可变字体裁出粗体标题用到的字，写到 src/fonts/heading.woff2，和官网、浏览器的标题、logo 里“恒契链”同一款字。
 // 用到的字列在 heading-chars.txt，测试拿它检查有没有缺字。
 //
-//   pnpm --filter @eondeed/wallet font <NotoSansSC 可变字体的 ttf>
+//   pnpm font <NotoSansSC 可变字体的 ttf>
 //
 // 需要 fonttools 和 brotli（pip install fonttools brotli）。
 import { execFileSync } from "node:child_process";
@@ -12,7 +12,7 @@ import { headingChars } from "../src/fonts/heading-chars.ts";
 
 const source = process.argv[2];
 if (!source) {
-  console.error("用法：pnpm --filter @eondeed/wallet font <字体文件>");
+  console.error("用法：pnpm font <字体文件>");
   process.exit(1);
 }
 const out = join(import.meta.dirname, "../src/fonts");

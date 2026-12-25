@@ -1,6 +1,6 @@
 // 各种交易的表单：登记、发送、转让、核销。签发内容多，单独占一页，见 pages/Issue.tsx。
 // 后半段的摘要、签名、结果是共用的。
-import { isHash } from "@eondeed/sdk";
+import { isHash } from "@eondeed/kit";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useM } from "../i18n";

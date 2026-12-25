@@ -1,4 +1,4 @@
-import { isHash, timeAgo } from "@eondeed/sdk";
+import { isHash, timeAgo } from "@eondeed/kit";
 import { CopyButton, Identicon } from "@eondeed/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, BadgeCheck, Pencil, Plus, Trash2 } from "lucide-react";

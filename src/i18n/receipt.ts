@@ -1,5 +1,5 @@
 // 仓单各个项目的名称和选项。键与 templates.json 相同，receipt.test.ts 保证一个不缺。
-import type { Dict } from "@eondeed/sdk";
+import type { Dict } from "@eondeed/kit";
 
 export interface ReceiptText {
   sections: Record<string, string>;

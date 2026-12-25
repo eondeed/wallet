@@ -1,5 +1,5 @@
 // 仓单内容：表单里填的东西怎么检查、怎么变成要签发的资料。
-// 有哪些项目、哪些必填，由 templates.json 决定。它和后台用的是同一份（internal/doctemplate），
+// 有哪些项目、哪些必填，由 templates.json 决定。它和后台用的是同一份（chain/internal/doctemplate），
 // 后台签发之前会再检查一遍。
 import templates from "./templates.json";
 

@@ -21,14 +21,14 @@ if (!goos || !goarch) {
 
 const ldflags = ["-s", "-w"];
 for (const [name, env] of [["DefaultRPC", "EONDEED_RPC_URL"], ["DefaultExplorer", "EONDEED_EXPLORER_URL"]]) {
-  if (process.env[env]) ldflags.push("-X", `eondeed/internal/walletapp.${name}=${process.env[env]}`);
+  if (process.env[env]) ldflags.push("-X", `eondeed/wallet/walletapp.${name}=${process.env[env]}`);
 }
 
 const dir = join(import.meta.dirname, "../src-tauri/binaries");
 const out = join(dir, `rwa-${triple}${goos === "windows" ? ".exe" : ""}`);
 mkdirSync(dir, { recursive: true });
-execFileSync("go", ["build", "-trimpath", "-ldflags", ldflags.join(" "), "-o", out, "./cmd/rwa"], {
-  cwd: join(import.meta.dirname, "../../../.."),
+execFileSync("go", ["build", "-trimpath", "-ldflags", ldflags.join(" "), "-o", out, "."], {
+  cwd: join(import.meta.dirname, ".."),
   env: { ...process.env, GOOS: goos, GOARCH: goarch, CGO_ENABLED: "0" },
   stdio: "inherit",
 });

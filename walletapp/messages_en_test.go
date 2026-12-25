@@ -37,7 +37,10 @@ func TestMessagesENTable(t *testing.T) {
 
 // 会显示给用户的说明都要有英文。直接从源码里找字符串，新加一条忘了写英文，这里就会失败。
 func TestEveryMessageHasEnglish(t *testing.T) {
-	for _, dir := range []string{".", "../state", "../mempool", "../wallet", "../material", "../audit", "../doctemplate"} {
+	for _, dir := range []string{
+		".", "../chain/internal/state", "../chain/internal/mempool", "../chain/internal/wallet",
+		"../chain/internal/material", "../chain/internal/audit", "../chain/internal/doctemplate",
+	} {
 		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
 		if err != nil || len(files) == 0 {
 			t.Fatalf("%s 里没有源码: %v", dir, err)

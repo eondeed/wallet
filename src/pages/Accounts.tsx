@@ -1,4 +1,4 @@
-import { formatBytes } from "@eondeed/sdk";
+import { formatBytes } from "@eondeed/kit";
 import { cx, HashText, Identicon, Skeleton, StatusPill } from "@eondeed/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Lock, LockOpen, Plus } from "lucide-react";

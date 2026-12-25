@@ -1,4 +1,4 @@
-import { messages, type Dict } from "@eondeed/sdk";
+import { messages, type Dict } from "@eondeed/kit";
 import { useMessages } from "@eondeed/ui";
 import { en } from "./en";
 import { zh, type Messages } from "./zh";

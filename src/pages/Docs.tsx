@@ -1,6 +1,6 @@
 // 资料与审计：核验资料包、追加授权、审计仓单、校验证明文件。
 // 这四件事都是“不靠节点的说法，自己验一遍”。
-import { formatBytes, formatTime, isHash, statusLabel, txTypeLabel } from "@eondeed/sdk";
+import { formatBytes, formatTime, isHash, statusLabel, txTypeLabel } from "@eondeed/kit";
 import { HashText, SigAlgList, TierBadge } from "@eondeed/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheckBig, CircleX, FolderOpen } from "lucide-react";

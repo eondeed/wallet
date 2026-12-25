@@ -37,9 +37,9 @@ def has_han(text):
 class Backend:
     """和图形钱包的外壳一样：往后台的标准输入一行写一条请求，从标准输出读回答和通知。"""
 
-    def __init__(self, rwa):
+    def __init__(self, path):
         self.proc = subprocess.Popen(
-            [rwa, "serve", "--stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1
+            [path, "serve", "--stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1
         )
         self.next_id = 0
         self.last_id = 0
@@ -154,7 +154,8 @@ def problem(msg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rwa", required=True)
+    ap.add_argument("--backend", required=True, help="钱包后台")
+    ap.add_argument("--rwa", required=True, help="命令行钱包，用来对照")
     ap.add_argument("--scan", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--first-step", type=int, default=1)
@@ -176,7 +177,7 @@ def main():
         except urllib.error.HTTPError as e:
             raise Failed(f"rwascan {path} 返回 {e.code}：{e.read().decode(errors='replace')[:200]}")
 
-    b = Backend(args.rwa)
+    b = Backend(args.backend)
 
     def send(req):
         """预览、签名、提交、等确认，并把结果和命令行钱包看到的同一笔交易对照。"""

@@ -1,5 +1,5 @@
 // 进主界面之前的两道门：第一次用时新建账户，之后每次用口令解锁。
-import { formatInt, shortHash } from "@eondeed/sdk";
+import { formatInt, shortHash } from "@eondeed/kit";
 import { cx, CopyButton, CourseIdentity, Identicon, LangSwitch, Logo, ThemeToggle } from "@eondeed/ui";
 import { ArrowLeft, ArrowRight, Check, ChevronsUpDown, Eye, EyeOff, LoaderCircle, LockKeyhole, Plus } from "lucide-react";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";

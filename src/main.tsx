@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, getLang, setLang, type Lang } from "@eondeed/sdk";
+import { DEFAULT_LANG, getLang, setLang, type Lang } from "@eondeed/kit";
 import "@eondeed/ui/fonts";
 import "./index.css";
 

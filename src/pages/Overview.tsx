@@ -1,4 +1,5 @@
-import { formatAmount, retentionLabel, shortHash, sigAlg } from "@eondeed/sdk";
+import { retentionLabel, shortHash, sigAlg } from "@eondeed/kit";
+import { formatAmount } from "@eondeed/sdk";
 import { CopyButton, Identicon, Skeleton, TierBadge } from "@eondeed/ui";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, ChevronRight, FilePlus2 } from "lucide-react";

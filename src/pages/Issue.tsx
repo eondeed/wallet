@@ -1,5 +1,5 @@
 // 签发仓单。内容多，占整页：持有人、存证期限、仓单内容和附件在同一页填，下一步核对，再签名。
-import { isHash, retentionLabel, sigAlg } from "@eondeed/sdk";
+import { isHash, retentionLabel, sigAlg } from "@eondeed/kit";
 import { cx, TierBadge } from "@eondeed/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";

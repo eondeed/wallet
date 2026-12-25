@@ -2,7 +2,7 @@
 //
 // 文字的分寸：一页最多一句说明，输入框只在填错时才说话。
 // 真会造成损失的提醒（口令找不回、地址没核对、核销不能撤销……）可以短，不能删。
-import { formatBytes, formatInt } from "@eondeed/sdk";
+import { formatBytes, formatInt } from "@eondeed/kit";
 import type { ReactNode } from "react";
 
 export const zh = {
@@ -31,7 +31,7 @@ export const zh = {
   },
   fatal: {
     needApp: "请在钱包应用里打开",
-    needAppDetail: "只想看界面，可以运行 pnpm dev:wallet:mock。",
+    needAppDetail: "只想看界面，可以运行 pnpm dev:mock。",
     backendDown: "钱包后台没有启动",
     backendExited: "钱包后台已退出",
     backendExitedDetail: "私钥已从内存清除。请重新打开钱包。",

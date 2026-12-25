@@ -1,4 +1,6 @@
 @import "@eondeed/ui/styles.css";
+@source "./";
+@source "../*.html";
 
 /*
  * 版式和官网、区块浏览器一致：不套卡片，靠分隔线和整条换底色分区，标题用粗体大字，字段一行一条线。

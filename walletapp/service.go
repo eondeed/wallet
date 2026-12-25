@@ -1,9 +1,9 @@
 // Package walletapp 是钱包的服务层：把密钥库、节点 RPC、资料包和审计
 // 组合成一个个完整的操作，每个操作返回结构化的结果。
 //
-// 图形钱包通过 `rwa serve --stdio` 调用它。命令行的各个子命令目前仍用
-// cmd/rwa 里自己的流程，两边调用的是同一批底层包（internal/wallet、
-// internal/material、internal/audit），所以签出的交易逐字节相同。
+// 图形钱包通过 `rwa serve --stdio` 调用它。命令行钱包（chain/cmd/rwa）用它自己的
+// 流程，两边调用的是同一批底层包（chain/internal/ 下的 wallet、material、audit），
+// 所以签出的交易逐字节相同。
 package walletapp
 
 import (
@@ -144,7 +144,7 @@ type Settings struct {
 }
 
 // 默认的节点和区块浏览器地址，指向本机。给别人用的安装包在编译时用 -ldflags -X
-// 换成线上的，见 web/apps/wallet/scripts/build-sidecar.mjs。
+// 换成线上的，见 scripts/build-sidecar.mjs。
 var (
 	DefaultRPC      = "http://127.0.0.1:8545"
 	DefaultExplorer = "http://127.0.0.1:8088"

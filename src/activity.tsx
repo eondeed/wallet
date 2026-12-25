@@ -1,5 +1,6 @@
 // 活动：本钱包提交过的交易。
-import { formatBytes, formatInt, formatTime, timeAgo, txTypeLabel, type TxType } from "@eondeed/sdk";
+import { formatBytes, formatInt, formatTime, timeAgo, txTypeLabel } from "@eondeed/kit";
+import type { TxType } from "@eondeed/sdk";
 import { HashText, SigAlgList, SizeBar, StatusPill, TierBadge, type Tone } from "@eondeed/ui";
 import { ArrowRightLeft, ArrowUpRight, CircleCheckBig, ExternalLink, FilePlus2, KeyRound } from "lucide-react";
 import type { ComponentType } from "react";

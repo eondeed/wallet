@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 图形界面的端到端验收：用真实的 rwad 起一条链，让钱包后台（rwa serve --stdio，
+# 图形界面的端到端验收：用 chain/ 里的代码起一条链，让钱包后台（rwa serve --stdio，
 # 图形钱包用的就是它）走一遍答辩主线，再核对区块浏览器后端 rwascan 的接口。
 #
 #   命令行建账户、创世，启动节点和 rwascan
@@ -12,17 +12,25 @@
 #   -> rwascan 的摘要、交易、仓单、地址、搜索接口和链上一致
 #
 # 需要 python3（只用标准库）。所有数据写在临时目录里，结束后自动删除。
-# 环境变量见 e2e_lib.sh。这里节点的默认端口是 28545，rwascan 用它加 100，
+# 环境变量见 chain/scripts/e2e_lib.sh。这里节点的默认端口是 28545，rwascan 用它加 100，
 # 避开四节点测试网和实验脚本占用的 18545 到 18548。另外：
 #   RWA_E2E_HOLD    通过之后让节点和 rwascan 再运行这么多秒，便于打开浏览器页面
 #                   对着这条链看
-#   RWA_E2E_STATIC  浏览器前端打包结果所在的目录，默认 web/apps/explorer/dist；
-#                   目录里有 index.html 时 rwascan 会一并提供页面
+#   RWA_E2E_STATIC  区块浏览器打包结果所在的目录（eondeed/explorer 仓库的 dist），
+#                   给了的话 rwascan 会一并提供页面
 
 export RWA_E2E_PORT="${RWA_E2E_PORT:-28545}"
 E2E_NAME=ui-e2e
-# shellcheck source=scripts/e2e_lib.sh
-source "$(dirname "$0")/e2e_lib.sh"
+WALLET="$(cd "$(dirname "$0")/.." && pwd)"
+STATIC=()
+if [[ -n "${RWA_E2E_STATIC:-}" ]]; then STATIC=(--static "$(cd "$RWA_E2E_STATIC" && pwd)"); fi
+if [[ ! -f "$WALLET/chain/scripts/e2e_lib.sh" ]]; then
+  echo "chain/ 是空的，先运行 git submodule update --init" >&2
+  exit 1
+fi
+# 引用之后 $ROOT 和当前目录都是 chain/。
+# shellcheck source=chain/scripts/e2e_lib.sh
+source "$WALLET/chain/scripts/e2e_lib.sh"
 
 SCAN_PORT=$((PORT + 100))
 SCAN_PID=""
@@ -32,7 +40,7 @@ stop_scan() {
     wait "$SCAN_PID" 2>/dev/null || true
   fi
 }
-trap 'stop_scan; cleanup' EXIT
+trap 'E2E_RC=$?; stop_scan; cleanup' EXIT
 
 command -v python3 >/dev/null || fail "找不到 python3"
 
@@ -40,7 +48,8 @@ command -v python3 >/dev/null || fail "找不到 python3"
 
 step "编译"
 go build -o bin/ ./cmd/...
-ok "bin/rwad、bin/rwa、bin/rwascan"
+(cd "$WALLET" && go build -o "$WORK/rwa-backend" .)
+ok "chain/bin 里的 rwad、rwa、rwascan，和钱包后台"
 
 step "命令行建账户、创世并启动节点"
 for name in warehouse alice bob auditor validator; do
@@ -55,9 +64,6 @@ start_node
 ok "节点在 127.0.0.1:$PORT，发行人、持有人、受让人、审计方各有 100 RWC"
 
 step "启动 rwascan"
-STATIC_DIR="${RWA_E2E_STATIC:-$ROOT/web/apps/explorer/dist}"
-STATIC=()
-if [[ -f "$STATIC_DIR/index.html" ]]; then STATIC=(--static "$STATIC_DIR"); fi
 "$ROOT/bin/rwascan" --rpc "http://127.0.0.1:$PORT" --listen "127.0.0.1:$SCAN_PORT" ${STATIC[@]+"${STATIC[@]}"} >>"$WORK/scan.log" 2>&1 &
 SCAN_PID=$!
 for _ in $(seq 1 100); do
@@ -73,8 +79,8 @@ ok "rwascan 在 127.0.0.1:$SCAN_PORT"
 # 退出码 3 表示各步都跑到了，但记下了不影响后续步骤的问题：链上的数据是齐的，
 # 照样可以留着节点看页面，最后仍按失败退出。
 rc=0
-python3 "$ROOT/scripts/ui_e2e.py" \
-  --rwa "$ROOT/bin/rwa" --scan "http://127.0.0.1:$SCAN_PORT" --work "$WORK" --first-step "$((STEP + 1))" \
+python3 "$WALLET/scripts/ui_e2e.py" \
+  --backend "$WORK/rwa-backend" --rwa "$ROOT/bin/rwa" --scan "http://127.0.0.1:$SCAN_PORT" --work "$WORK" --first-step "$((STEP + 1))" \
   || rc=$?
 if [[ "$rc" -ne 0 && "$rc" -ne 3 ]]; then
   fail "钱包后台或 rwascan 的验收没有通过（rwascan 的日志在 $WORK/scan.log）"
@@ -92,3 +98,5 @@ if [[ "${RWA_E2E_HOLD:-0}" -gt 0 ]]; then
 fi
 
 [[ "$rc" -eq 0 ]] || exit 1
+# 告诉 e2e_lib.sh 已经走到最后，见那里的 passed。
+E2E_DONE=1

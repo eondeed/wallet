@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+
+# 应用和 packages/ 里的共用包都要用的依赖，版本统一在这里定，保证装的是同一份。
+catalog:
+  "@eondeed/sdk": https://github.com/eondeed/sdk/releases/download/v0.1.0/eondeed-sdk-0.1.0.tgz
+  clsx: 2.1.1
+  lucide-react: 1.96.0
+  react: 19.3.1
+  react-dom: 19.3.1

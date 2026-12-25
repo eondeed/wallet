@@ -1,5 +1,5 @@
 // 钱包界面的英文，条目与 zh.tsx 一一对应。
-import { formatBytes, formatInt, plural } from "@eondeed/sdk";
+import { formatBytes, formatInt, plural } from "@eondeed/kit";
 import type { Messages } from "./zh";
 
 export const en: Messages = {
@@ -28,7 +28,7 @@ export const en: Messages = {
   },
   fatal: {
     needApp: "Open this in the wallet app",
-    needAppDetail: "To preview the interface only, run pnpm dev:wallet:mock.",
+    needAppDetail: "To preview the interface only, run pnpm dev:mock.",
     backendDown: "The wallet backend didn't start",
     backendExited: "The wallet backend has stopped",
     backendExitedDetail: "Private keys were cleared from memory. Please reopen the wallet.",

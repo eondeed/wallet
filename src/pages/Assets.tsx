@@ -1,4 +1,4 @@
-import { retentionLabel, statusLabel } from "@eondeed/sdk";
+import { retentionLabel, statusLabel } from "@eondeed/kit";
 import { Segmented, StatusPill, TierBadge } from "@eondeed/ui";
 import { useQuery } from "@tanstack/react-query";
 import { FilePlus2 } from "lucide-react";

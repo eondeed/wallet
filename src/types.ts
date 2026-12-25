@@ -1,5 +1,6 @@
-// 钱包后台（rwa serve --stdio）的接口类型，与 internal/walletapp 的 JSON 一一对应。
-import type { Amount, AssetStatus, Hex, Lang, NodeStatus, Params, Tier } from "@eondeed/sdk";
+// 钱包后台（rwa serve --stdio）的接口类型，与 walletapp/ 的 JSON 一一对应。
+import type { Lang } from "@eondeed/kit";
+import type { Amount, AssetStatus, Hex, NodeStatus, Params, Tier } from "@eondeed/sdk";
 
 export interface KeyEntry {
   name: string;
@@ -280,7 +281,7 @@ export interface ProgressEvent {
   size?: number;
 }
 
-/** 后台返回的错误。code 的取值见 internal/walletapp/service.go。 */
+/** 后台返回的错误。code 的取值见 walletapp/service.go。 */
 export class WalletError extends Error {
   constructor(
     readonly code: string,

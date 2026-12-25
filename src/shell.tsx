@@ -1,5 +1,5 @@
 // 主界面的骨架：左边一列导航，右上角一排图标，中间内容；弹窗和抽屉盖在上面。
-import { formatInt } from "@eondeed/sdk";
+import { formatInt } from "@eondeed/kit";
 import { cx, Identicon, Logo } from "@eondeed/ui";
 import {
   ArrowDownLeft,

@@ -1,4 +1,4 @@
-import { DEFAULT_LANG, setLang, type Lang } from "@eondeed/sdk";
+import { DEFAULT_LANG, setLang, type Lang } from "@eondeed/kit";
 import { ErrorState, Logo, Skeleton } from "@eondeed/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";

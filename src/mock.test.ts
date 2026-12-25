@@ -1,4 +1,4 @@
-// 假后台要和真后台（internal/walletapp）守同一份约定，界面才能放心地拿它来演示。
+// 假后台要和真后台（walletapp/）守同一份约定，界面才能放心地拿它来演示。
 // 这里把界面依赖的几条约定钉住。
 import { describe, expect, it } from "vitest";
 import { createMockTransport, MOCK_PASSWORD } from "./mock";

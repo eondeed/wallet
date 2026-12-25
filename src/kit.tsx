@@ -1,5 +1,6 @@
 // 钱包界面的通用部件：弹窗、步骤条、侧边抽屉、表单项、金额。
-import { formatAmount, isHash, shortHash, splitHash } from "@eondeed/sdk";
+import { isHash, shortHash, splitHash } from "@eondeed/kit";
+import { formatAmount } from "@eondeed/sdk";
 import { cx, Identicon, Skeleton } from "@eondeed/ui";
 import { BadgeCheck, CircleAlert, Search, X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";

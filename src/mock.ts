@@ -1,6 +1,7 @@
 // 演示用的假后台：在浏览器里模拟 `rwa serve --stdio`，让界面不靠 Tauri 和节点也能走通。
 // 数据是编的，签名只是等一会儿。界面上会一直标着“演示数据”。
-import type { Lang, NodeStatus, Params, Tier } from "@eondeed/sdk";
+import type { Lang } from "@eondeed/kit";
+import type { NodeStatus, Params, Tier } from "@eondeed/sdk";
 import type { EventHandler, SendOptions, Transport } from "./transport";
 import {
   WalletError,

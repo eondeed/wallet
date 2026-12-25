@@ -1,4 +1,4 @@
-import type { Lang } from "@eondeed/sdk";
+import type { Lang } from "@eondeed/kit";
 import { Segmented, useLang } from "@eondeed/ui";
 import { useId, useState, type ReactNode } from "react";
 import { useM } from "../i18n";

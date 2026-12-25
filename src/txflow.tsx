@@ -1,6 +1,7 @@
 // 所有交易共用的流程：填表 → 摘要 → 签名 → 结果。
 // “签名”这一步逐个列出要带的签名：SLH-DSA 比较慢，过程看得见。
-import { formatBytes, formatInt, formatTime, retentionLabel, sigAlg, sigAlgRole, timeAgo, txTypeLabel, type TxType } from "@eondeed/sdk";
+import { formatBytes, formatInt, formatTime, retentionLabel, sigAlg, sigAlgRole, timeAgo, txTypeLabel } from "@eondeed/kit";
+import type { TxType } from "@eondeed/sdk";
 import { cx, HashText, SizeBar, TierBadge } from "@eondeed/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, CircleCheckBig, CircleX, ExternalLink, LoaderCircle } from "lucide-react";

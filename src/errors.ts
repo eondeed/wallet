@@ -1,4 +1,4 @@
-import { getLang } from "@eondeed/sdk";
+import { getLang } from "@eondeed/kit";
 import type { WalletError } from "./types";
 
 /** 后台的错误，按当前语言取说明。 */

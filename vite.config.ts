@@ -10,7 +10,7 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
-    watch: { ignored: ["**/src-tauri/**"] },
+    watch: { ignored: ["**/src-tauri/**", "**/chain/**"] },
   },
   build: { target: "es2022" },
 });

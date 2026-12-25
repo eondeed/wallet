@@ -1,5 +1,6 @@
 // 仓单详情抽屉：链上记录、流转路线，以及能对它做的事。
-import { retentionLabel, statusLabel, type AssetStep } from "@eondeed/sdk";
+import { retentionLabel, statusLabel } from "@eondeed/kit";
+import type { AssetStep } from "@eondeed/sdk";
 import { HashText, RouteLine, SigAlgList, Skeleton, StatusPill, TierBadge } from "@eondeed/ui";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
