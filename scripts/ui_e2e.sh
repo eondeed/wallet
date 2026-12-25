@@ -61,7 +61,7 @@ rwad init --home "$NODE_HOME" --chain-id rwa-lab-1 --operator "$(addr validator)
   --alloc "$(addr bob):100rwc" --alloc "$(addr auditor):100rwc" \
   --block-interval-ms 500 >/dev/null
 start_node
-ok "节点在 127.0.0.1:$PORT，发行人、持有人、受让人、审计方各有 100 RWC"
+ok "节点在 127.0.0.1:${PORT}，发行人、持有人、受让人、审计方各有 100 RWC"
 
 step "启动 rwascan"
 "$ROOT/bin/rwascan" --rpc "http://127.0.0.1:$PORT" --listen "127.0.0.1:$SCAN_PORT" ${STATIC[@]+"${STATIC[@]}"} >>"$WORK/scan.log" 2>&1 &
